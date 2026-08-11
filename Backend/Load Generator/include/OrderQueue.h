@@ -19,16 +19,16 @@ public:
         buffer.resize(capacity);
     }
 
-    // Attempt to enqueue an order. Sets timestamp inside the lock for zero-bias measurement.
+    // Attempt to enqueue an order. Sets timestamp inside the lock for zero-bias measurement
     bool try_enqueue(Order& order) {
         std::lock_guard<std::mutex> lock(mtx);
 
         size_t next_head = (head + 1) % capacity;
         if (next_head == tail) {
-            return false; // Queue truly full
+            return false; 
         }
 
-        // Capture placement time INSIDE the lock to exclude mutex contention from latency.
+        // Capture placement time INSIDE the lock to exclude mutex contention from latency
         order.timestamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::high_resolution_clock::now().time_since_epoch()
         ).count();
@@ -38,11 +38,11 @@ public:
         return true;
     }
 
-    // Try to dequeue an order. Returns false if the queue is empty.
+    // Try to dequeue an order. Returns false if the queue is empty
     bool try_dequeue(Order& out_order) {
         std::lock_guard<std::mutex> lock(mtx);
         if (head == tail) {
-            return false; // Empty
+            return false; 
         }
 
         out_order = buffer[tail];
